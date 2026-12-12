@@ -20,15 +20,15 @@ const ChapaSchema = new mongoose.Schema({
         required: true
     },
     phone:{
-        type: Number,
-        required: true
+        type: String,
+        required: true,
     },
     email:{
         type: String,
         required: true
     },
     amount: {
-        type: Number,
+        type: String,
         require: true
     },
     currency:{
