@@ -1,1 +1,224 @@
-.card{position:relative;overflow:hidden;padding:14px;background:#fff;border:1px solid #e7e9ee;border-radius:18px;cursor:pointer;transition:transform .25s,box-shadow .25s}.card:hover{transform:translateY(-6px);box-shadow:0 20px 30px rgba(20,25,35,.12)}.card>small{display:inline-block;position:absolute!important;z-index:1;top:24px!important;right:24px!important;padding:5px 9px;border-radius:99px;font:500 .63rem 'DM Mono',monospace;letter-spacing:.04em}.card>h4{margin:17px 0 8px;color:#161b25;font-size:1.05rem;letter-spacing:-.04em}.card>.box-1{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;color:#6f7684;font-size:.76rem}.card>.box-1 p{margin:0}.card>.box-1>.price{color:#161b25;font-weight:800}.card>img{display:block;width:100%;height:160px;border-radius:12px;object-fit:cover;background:#eaedf2}.card>p{margin:12px 0 2px;color:#6f7684;font-size:.75rem;line-height:1.55}
+/* Fleet Grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* Vehicle Card (16px outer radius, 8px inset frame -> 8px nested image radius) */
+.car-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.car-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.car-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Uniform 16:10 Studio Backdrop Frame */
+.car-media {
+  position: relative;
+  margin: 8px 8px 0;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm);
+  background: radial-gradient(ellipse at 50% 88%, rgba(24, 23, 21, 0.06) 0%, transparent 70%),
+              var(--bg-stage);
+  overflow: hidden;
+}
+
+.car-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.car-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  mix-blend-mode: multiply;
+}
+
+/* Solid High-Contrast Status Pill (Top-Left of Car Media, No Dots) */
+.car-status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+.car-status-badge.is-available {
+  background-color: #15803D;
+}
+
+.car-status-badge.is-out {
+  background-color: #B91C1C;
+}
+
+/* Card Body */
+.card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px 20px 20px;
+}
+
+.car-title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+/* Signature Spec-Plate Bar (Class · Seats) */
+.spec-plate {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-page);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  color: var(--text-secondary);
+}
+
+.spec-dot-sep {
+  color: var(--text-muted);
+}
+
+/* Price & Details Row */
+.price-row {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.car-price {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.car-price-unit {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.car-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.car-link .lucide {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.car-card:hover .car-link {
+  color: var(--accent);
+}
+
+.car-card:hover .car-link .lucide {
+  transform: translateX(2px);
+}
+
+/* Quiet Compact Admin Delete Control */
+.card-admin-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.card-admin-actions form {
+  margin: 0;
+}
+
+.btn-admin-delete {
+  height: 32px;
+  padding: 0 10px;
+  background-color: transparent;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+}
+
+.btn-admin-delete .lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.btn-admin-delete:hover {
+  background-color: var(--status-out-bg);
+  border-color: rgba(185, 28, 28, 0.22);
+  color: var(--status-out);
+}
+
+@media (max-width: 640px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

@@ -1,17 +1,20 @@
-const greeting = document.getElementById("greeting");
+(function () {
+  var greeting = document.getElementById("greeting");
+  if (!greeting) return;
 
-const hour = new Date().getHours();
+  var username = greeting.dataset.username || "";
+  var hour = new Date().getHours();
+  var greetingText = "";
 
-let greetingText = "";
+  if (hour < 12) {
+    greetingText = "Good morning";
+  } else if (hour < 17) {
+    greetingText = "Good afternoon";
+  } else if (hour < 21) {
+    greetingText = "Good evening";
+  } else {
+    greetingText = "Good night";
+  }
 
-if (hour < 12) {
-    greetingText = "👋 Good Morning";
-} else if (hour < 17) {
-    greetingText = "☀️ Good Afternoon";
-} else if (hour < 21) {
-    greetingText = "🌇 Good Evening";
-} else {
-    greetingText = "🌙 Good Night";
-}
-
-greeting.innerHTML = `${greetingText}, <strong>${greeting.dataset.username}</strong>`;
+  greeting.textContent = username ? greetingText + ", " + username : greetingText;
+})();

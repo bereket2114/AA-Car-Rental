@@ -1,50 +1,171 @@
+/* ==========================================================================
+   Hero Showroom Stage — Calm Stone Surface, Asymmetric Split, GSAP Ready
+   ========================================================================== */
 
-/* Car animation area */
-.car-animation {
-  position: relative;
+.hero {
   width: 100%;
-  max-width: 900px;
-  min-width: 0;
+  background-color: var(--bg-page);
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 64px 32px 72px;
+}
+
+.hero-inner {
+  width: 100%;
+  max-width: var(--container-max);
   margin: 0 auto;
-
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
   align-items: center;
-
-  /* Do not crop the rotating vehicle */
-  overflow: visible;
 }
 
-/* Transparent rotating car */
-.car-animation video {
-  display: block;
-  width: 90%;
-  max-width: 850px;
-  height: auto;
-
-  object-fit: contain;
-  object-position: center;
-  background: transparent;
-
-  /* Prevent unwanted clipping from the video box */
-  border: 0;
-  outline: 0;
+.hero-inner > * {
+  min-width: 0;
 }
 
-/* Keep your existing hero text readable */
-.hero-content {
+/* Left Copy Column */
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-copy h1 {
+  margin-top: 12px;
+  font-size: clamp(38px, 4.4vw, 56px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  max-width: 14ch;
+}
+
+.hero-subhead {
+  margin-top: 20px;
+  max-width: 34rem;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.hero-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Right Showroom Stage (Clean Frame, Uncluttered) */
+.hero-stage {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-stage-visual {
+  position: relative;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #EFECE4 0%, var(--bg-stage) 100%);
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 36px;
+  overflow: hidden;
+  cursor: default;
+}
+
+.hero-stage-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Grounded Contact Shadow (Moves with GSAP Parallax) */
+.hero-car-shadow {
+  position: absolute;
+  bottom: 13%;
+  left: 50%;
+  width: 72%;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(24, 23, 21, 0.24) 0%, rgba(24, 23, 21, 0.08) 48%, transparent 74%);
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, opacity;
+}
+
+/* Wrapper Handles Load Roll-In; Image Handles Hover Parallax */
+.hero-car-wrap {
   position: relative;
   z-index: 2;
-  min-width: 0;
-}
-
-/* Keep the video integrated with the hero background */
-.hero-visual {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  overflow: visible;
+  width: 92%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  will-change: transform, opacity;
+}
+
+.hero-car-img {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 14px rgba(24, 23, 21, 0.12));
+  user-select: none;
+  will-change: transform;
+}
+
+/* Tablet & Mobile Stack (Strict Reading Order: Copy -> CTA -> Vehicle Stage) */
+@media (max-width: 960px) {
+  .hero {
+    padding: 48px 20px 56px;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .hero-copy h1 {
+    max-width: 18ch;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 36px 20px 48px;
+  }
+
+  .hero-copy h1 {
+    font-size: 38px;
+  }
+
+  .hero-subhead {
+    font-size: 16px;
+    margin-top: 16px;
+  }
+
+  .hero-actions {
+    width: 100%;
+    margin-top: 24px;
+  }
+
+  .hero-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .hero-stage-visual {
+    padding: 20px 24px;
+  }
 }

@@ -1,14 +1,26 @@
 <footer class="site-footer">
-  <div class="footer-grid">
-    <div><a class="brand" href="/" style="color:white">Road<span>Ready</span></a>
-      <p>Simple, dependable car rental for the journeys that matter.</p>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-inverse" href="/">Road<span>Ready</span></a>
+        <p>Dependable monthly vehicle rentals with clear pricing and online booking confirmation.</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <a href="/">Available cars</a>
+        <a href="/orderHistory">My bookings</a>
+      </div>
+
+      <div class="footer-col">
+        <h3>Support</h3>
+        <a href="/contact">Contact us</a>
+        <a href="mailto:hello@roadready.example">hello@roadready.example</a>
+      </div>
     </div>
-    <div>
-      <h3>Explore</h3><a href="/">Available cars</a><a href="/orderHistory">My bookings</a>
-    </div>
-    <div>
-      <h3>Support</h3><a href="/contact">Contact us</a><a href="mailto:hello@roadready.example">hello@roadready.example</a>
+
+    <div class="copyright">
+      <span>&copy; <%= new Date().getFullYear() %> RoadReady Rentals. All rights reserved.</span>
     </div>
   </div>
-  <div class="copyright">&copy;<%= new Date().getFullYear() %> RoadReady Rentals. All rights reserved.</div>
 </footer>

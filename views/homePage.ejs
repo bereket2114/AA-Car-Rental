@@ -4,148 +4,424 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>RoadReady | Find your ride</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.css"
-        integrity="sha512-x9WwyMYBnlXMNQ6kQ/Lyzu1NqIhLQKL5Oq6xByfXuRj7s9CskyCbLv/1IjqzJmXwFXWr0ov6jBV7Qbc0hh9nHg==" 
-        crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/styles/carAnimation.css">  
-
+  <title>RoadReady | Monthly car rentals</title>
+  <link rel="stylesheet" href="/styles/carAnimation.css">
 </head>
 
 <body>
   <%- include('partial/header.ejs') %>
-    <section class="hero">
-      <div class="hero-copy"><span class="eyebrow" style="color:#ffb199">Your trip, your pace</span>
-        <h1>Drive the road your way.</h1>
-        <p>Book a reliable car in minutes. From city runabouts to roomy family SUVs, there is a RoadReady ride for every
-          plan.</p>
-        <a class="button" href="#fleet">Browse available cars</a>
-      </div>
-      <div class="orbit"></div> 
 
-    <div class="car-animation">
-      <video
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="metadata"
-        aria-label="Yellow sports car rotating in a continuous loop"
-      >
-        <source
-          src="videos/yellow-car-transparent.webm"
-          type="video/webm"
-        />
-        Your browser does not support HTML video.
-      </video>
-    </div>
+  <%
+    const fleetItems = (locals.data && Array.isArray(data)) ? data : [];
 
-    </section>
-    <main class="page" id="fleet">
-      <div class="section-head">
-        <div><span class="eyebrow">Available fleet</span>
-          <h2>Choose your next ride</h2>
-          <p>Click a vehicle to view details and reserve it.</p>
+    const formatCarType = function(type) {
+      if (!type) return 'Vehicle';
+      const cleaned = String(type).trim().toLowerCase();
+      if (cleaned === 'suv') return 'SUV';
+      return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    };
+
+    const formatCarName = function(name) {
+      if (!name) return '';
+      return String(name).trim().replace(/\b([a-z])/g, function(match) {
+        return match.toUpperCase();
+      });
+    };
+
+    const formatPrice = function(price) {
+      const numeric = Number(price);
+      return Number.isFinite(numeric) ? numeric.toLocaleString('en-US') : price;
+    };
+  %>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Monthly fleet rentals</span>
+        <h1>Rent a dependable car without the desk wait</h1>
+        <p class="hero-subhead">
+          Browse available sedans, SUVs, and pickups with transparent monthly rates. Pick your vehicle, enter your trip dates, and confirm online.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#fleet">Browse available cars</a>
+          <a class="btn btn-secondary btn-lg" href="#how-it-works">How it works</a>
         </div>
       </div>
-      <div class="browse-layout">
-        <aside class="filter-panel">
-          <h3>Filter cars</h3>
-          <form method="get" action="/">
-            <div class="filter-group">
-              <h4>Car type</h4>
-              <label class="filter-option">
-                <input type="radio" name="filter" value="" <%=!locals.selectedFilter ? 'checked' : '' %>
-                onClick="window.location.href='/' " >All cars
-              </label>
-              <label class="filter-option">
-                <input type="radio" name="filter" value="suv" <%=selectedFilter==='suv' ? 'checked' : '' %>
-                onChange="this.form.submit()">SUV
-              </label>
-              <label class="filter-option">
-                <input type="radio" name="filter" value="sedan" <%=selectedFilter==='sedan' ? 'checked' : '' %>
-                onChange="this.form.submit()">Sedan
-              </label>
-              <label class="filter-option">
-                <input type="radio" name="filter" value="hatchback" <%=selectedFilter==='hatchback' ? 'checked' : '' %>
-                onChange="this.form.submit()">Hatchback
-              </label>
-              <label class="filter-option">
-                <input type="radio" name="filter" value="pickup" <%=selectedFilter==='pickup' ? 'checked' : '' %>
-                onChange="this.form.submit()">Pickup
-              </label>
-            </div>
-            <div class="filter-group">
-              <h4>Monthly price</h4>
-              <label class="filter-option">
-                <input type="radio" name="price" value="0-1000" onChange="this.form.submit()">Under $1,000
-              </label><label class="filter-option">
-                <input type="radio" name="price" value="1000-10000" onChange="this.form.submit()">$1,000 – $10,000
-              </label>
-              <label class="filter-option">
-                <input type="radio" name="price" value="10000-50000"  onChange="this.form.submit()">$10,000 – $50,000
-              </label>
-            </div>
-          </form>
-        </aside>
-        <section class="cards-grid">
-          <% if (locals.data && data.length) { %>
-            <% data.forEach(car=> { %>
-              <article class="car-card" role="link" tabindex="0"
-                onClick="window.location.href='/moreDetail/<%= car._id %>' "
-                onkeydown="if(event.key==='Enter')this.click()">
-                <img src="<%= car.imgUrl %>" alt="<%= car.name %>">
-                <div class="card-content">
-                  <span class="status <%= car.status === "success" ? '' : 'out' %>">
-                <%= car.status === "success"  ? 'Available now' : 'Currently out' %>
-                  </span>
-                  <h3>
-                    <%= car.name %>
-                  </h3>
-                  <div class="car-meta"><span>
-                      <%= car.type %>
-                    </span><span>
-                      <%= car.capacity || '—' %> seats
-                    </span></div>
-                  <div class="price-row">
-                    <strong>$<%= car.priceMonthly %> 
-                      <small>/ month</small>
-                    </strong>
-                    <span>
-                      View details →
-                    </span>
-                  </div>
 
-            <%  if( user && user.role === 'admin') { %>
-                  <div>
+      <div class="hero-stage">
+        <div class="hero-stage-visual" id="heroStageVisual">
+          <div class="hero-car-shadow" id="heroCarShadow" aria-hidden="true"></div>
+          <div class="hero-car-wrap" id="heroCarWrap">
+            <img
+              src="/videos/hero-car.png"
+              alt="RoadReady featured rental vehicle"
+              class="hero-car-img"
+              id="heroCarImg"
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="page" id="fleet">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Available fleet</span>
+        <h2>Choose your next vehicle</h2>
+        <p>Select any vehicle to view specifications and reserve online</p>
+      </div>
+
+      <div class="section-head-actions">
+        <span class="fleet-count">
+          <%= fleetItems.length %> <%= fleetItems.length === 1 ? 'vehicle' : 'vehicles' %>
+        </span>
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm mobile-filter-trigger"
+          id="openFilterBtn"
+          aria-expanded="false"
+          aria-controls="filterPanel"
+        >
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Filters</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="browse-layout">
+      <div class="drawer-backdrop" id="filterBackdrop" hidden></div>
+
+      <aside class="filter-panel" id="filterPanel" aria-label="Filter vehicles">
+        <div class="filter-panel-header">
+          <h3>Filter cars</h3>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <a class="filter-reset-link" href="/">Reset</a>
+            <button
+              type="button"
+              class="filter-close-btn"
+              id="closeFilterBtn"
+              aria-label="Close filters"
+            >
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <form method="get" action="/" id="fleetFilterForm">
+          <div class="filter-group">
+            <h4>Car type</h4>
+            <label class="filter-option">
+              <input
+                type="radio"
+                name="filter"
+                value=""
+                <%= !locals.selectedFilter ? 'checked' : '' %>
+                onclick="window.location.href='/'"
+              >
+              <span>All cars</span>
+            </label>
+            <label class="filter-option">
+              <input
+                type="radio"
+                name="filter"
+                value="suv"
+                <%= locals.selectedFilter === 'suv' ? 'checked' : '' %>
+                onchange="this.form.submit()"
+              >
+              <span>SUV</span>
+            </label>
+            <label class="filter-option">
+              <input
+                type="radio"
+                name="filter"
+                value="sedan"
+                <%= locals.selectedFilter === 'sedan' ? 'checked' : '' %>
+                onchange="this.form.submit()"
+              >
+              <span>Sedan</span>
+            </label>
+            <label class="filter-option">
+              <input
+                type="radio"
+                name="filter"
+                value="hatchback"
+                <%= locals.selectedFilter === 'hatchback' ? 'checked' : '' %>
+                onchange="this.form.submit()"
+              >
+              <span>Hatchback</span>
+            </label>
+            <label class="filter-option">
+              <input
+                type="radio"
+                name="filter"
+                value="pickup"
+                <%= locals.selectedFilter === 'pickup' ? 'checked' : '' %>
+                onchange="this.form.submit()"
+              >
+              <span>Pickup</span>
+            </label>
+          </div>
+
+          <div class="filter-group">
+            <h4>Monthly price</h4>
+            <label class="filter-option">
+              <input
+                type="radio"
+                name="price"
+                value="0-1000"
+                onchange="this.form.submit()"
+              >
+              <span>Under $1,000</span>
+            </label>
+            <label class="filter-option">
+              <input
+                type="radio"
+                name="price"
+                value="1000-10000"
+                onchange="this.form.submit()"
+              >
+              <span>$1,000 – $10,000</span>
+            </label>
+            <label class="filter-option">
+              <input
+                type="radio"
+                name="price"
+                value="10000-50000"
+                onchange="this.form.submit()"
+              >
+              <span>$10,000 – $50,000</span>
+            </label>
+          </div>
+        </form>
+      </aside>
+
+      <section class="cards-grid" aria-label="Vehicle results">
+        <% if (fleetItems.length) { %>
+          <% fleetItems.forEach(function(car) { %>
+            <article
+              class="car-card"
+              role="link"
+              tabindex="0"
+              onclick="window.location.href='/moreDetail/<%= car._id %>'"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='/moreDetail/<%= car._id %>';}"
+            >
+              <div class="car-media">
+                <span class="car-status-badge <%= car.status === 'success' ? 'is-available' : 'is-out' %>">
+                  <%= car.status === 'success' ? 'Available' : 'Booked' %>
+                </span>
+                <img src="<%= car.imgUrl %>" alt="<%= formatCarName(car.name) %>">
+              </div>
+
+              <div class="card-content">
+                <h3 class="car-title"><%= formatCarName(car.name) %></h3>
+
+                <div class="spec-plate">
+                  <span><%= formatCarType(car.type) %></span>
+                  <span class="spec-dot-sep" aria-hidden="true">&middot;</span>
+                  <span><%= car.capacity || '—' %> seats</span>
+                </div>
+
+                <div class="price-row">
+                  <span class="car-price">
+                    $<%= formatPrice(car.priceMonthly) %><span class="car-price-unit">/ month</span>
+                  </span>
+                  <span class="car-link">
+                    View details
+                    <i data-lucide="arrow-right"></i>
+                  </span>
+                </div>
+
+                <% if (locals.user && user.role === 'admin') { %>
+                  <div class="card-admin-actions" onclick="event.stopPropagation();">
                     <form action="/addCar/delete/<%= car._id %>?_method=DELETE" method="POST">
-                      <button class="button" type="submit">
-                        <i class="fa-solid fa-trash"></i>
-                        Delete
+                      <button class="btn btn-admin-delete" type="submit">
+                        <i data-lucide="trash-2"></i>
+                        <span>Delete vehicle</span>
                       </button>
                     </form>
                   </div>
-            <%  }  %>
+                <% } %>
+              </div>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <div class="empty">
+            <p>No vehicles match your current filters</p>
+            <a class="btn btn-secondary btn-sm" href="/">Show all vehicles</a>
+          </div>
+        <% } %>
+      </section>
+    </div>
+  </main>
 
-                </div>
-              </article>
-              <% }) } else { %>
-                <div class="empty">No cars match these filters. Try another selection.</div>
-              <% } %>
-        </section>
+  <section class="steps-section" id="how-it-works">
+    <div class="steps-inner">
+      <div class="steps-head">
+        <span class="eyebrow">How it works</span>
+        <h2>Book in three steps</h2>
+        <p>Choose a vehicle, submit your trip dates, and confirm online without counter delays</p>
       </div>
-    </main>
-    <section id="how-it-works" style="background:#fff;padding:55px max(5vw,28px);text-align:center"><span
-        class="eyebrow">How it works</span>
-      <h2 style="margin:8px 0 12px">Book in three easy steps</h2>
-      <p style="color:#6b7280;margin:0">Choose a car, enter your trip details, and receive confirmation from our team.
-      </p>
-    </section>
 
-    <%- include('partial/footer.ejs') %>
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-top">
+            <span class="step-number">01</span>
+            <span class="step-icon" aria-hidden="true">
+              <i data-lucide="car"></i>
+            </span>
+          </div>
+          <h3>Select your vehicle</h3>
+          <p>Filter the fleet by body style or monthly rate, then open any listing to review seating and availability.</p>
+        </article>
 
-    <script type="text/javascript" src="/scripts/greetingTime.js"></script>
+        <article class="step-card">
+          <div class="step-top">
+            <span class="step-number">02</span>
+            <span class="step-icon" aria-hidden="true">
+              <i data-lucide="calendar-check"></i>
+            </span>
+          </div>
+          <h3>Enter trip details</h3>
+          <p>Provide your rental dates and driver information directly on the vehicle page to place your reservation.</p>
+        </article>
 
+        <article class="step-card">
+          <div class="step-top">
+            <span class="step-number">03</span>
+            <span class="step-icon" aria-hidden="true">
+              <i data-lucide="shield-check"></i>
+            </span>
+          </div>
+          <h3>Confirm with Chapa</h3>
+          <p>Complete payment securely online and monitor booking approval anytime from My bookings.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <%- include('partial/footer.ejs') %>
+
+  <script src="/scripts/greetingTime.js"></script>
+  <script>
+    (function () {
+      // 1. Sync selected monthly price radio from URL query string
+      var params = new URLSearchParams(window.location.search);
+      var selectedPrice = params.get('price');
+      if (selectedPrice) {
+        var priceInput = document.querySelector('#fleetFilterForm input[name="price"][value="' + CSS.escape(selectedPrice) + '"]');
+        if (priceInput) priceInput.checked = true;
+      }
+
+      // 2. Mobile filter drawer behavior
+      var openBtn = document.getElementById('openFilterBtn');
+      var closeBtn = document.getElementById('closeFilterBtn');
+      var panel = document.getElementById('filterPanel');
+      var backdrop = document.getElementById('filterBackdrop');
+
+      if (openBtn && closeBtn && panel && backdrop) {
+        function closeFilters() {
+          panel.classList.remove('is-open');
+          backdrop.classList.remove('is-open');
+          backdrop.hidden = true;
+          openBtn.setAttribute('aria-expanded', 'false');
+          document.body.classList.remove('no-scroll');
+        }
+
+        function openFilters() {
+          backdrop.hidden = false;
+          requestAnimationFrame(function () {
+            panel.classList.add('is-open');
+            backdrop.classList.add('is-open');
+          });
+          openBtn.setAttribute('aria-expanded', 'true');
+          document.body.classList.add('no-scroll');
+        }
+
+        openBtn.addEventListener('click', openFilters);
+        closeBtn.addEventListener('click', closeFilters);
+        backdrop.addEventListener('click', closeFilters);
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && panel.classList.contains('is-open')) {
+            closeFilters();
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          if (window.innerWidth > 960 && panel.classList.contains('is-open')) {
+            closeFilters();
+          }
+        });
+      }
+
+      // 3. GSAP Hero Entrance & Desktop Hover Parallax (Fleet & Step cards stay 100% visible)
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion || typeof window.gsap === 'undefined') return;
+
+      gsap.from('.hero-copy > *', {
+        y: 16,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity'
+      });
+
+      gsap.from('#heroCarWrap', {
+        x: 48,
+        scale: 0.98,
+        opacity: 0,
+        duration: 0.95,
+        delay: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity'
+      });
+
+      gsap.from('#heroCarShadow', {
+        x: 34,
+        scaleX: 0.84,
+        opacity: 0,
+        duration: 0.95,
+        delay: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity'
+      });
+
+      var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      var stage = document.getElementById('heroStageVisual');
+      var carImg = document.getElementById('heroCarImg');
+      var carShadow = document.getElementById('heroCarShadow');
+
+      if (finePointer && stage && carImg && carShadow) {
+        var carX = gsap.quickTo(carImg, 'x', { duration: 0.6, ease: 'power3.out' });
+        var carY = gsap.quickTo(carImg, 'y', { duration: 0.6, ease: 'power3.out' });
+        var carRot = gsap.quickTo(carImg, 'rotation', { duration: 0.7, ease: 'power3.out' });
+        var shadowX = gsap.quickTo(carShadow, 'x', { duration: 0.65, ease: 'power3.out' });
+        var shadowScale = gsap.quickTo(carShadow, 'scaleX', { duration: 0.65, ease: 'power3.out' });
+
+        stage.addEventListener('mousemove', function (e) {
+          var rect = stage.getBoundingClientRect();
+          var nx = (e.clientX - rect.left) / rect.width - 0.5;
+          var ny = (e.clientY - rect.top) / rect.height - 0.5;
+
+          carX(nx * 18);
+          carY(ny * 8);
+          carRot(nx * 1.1);
+          shadowX(nx * -10);
+          shadowScale(1 - Math.abs(nx) * 0.06);
+        });
+
+        stage.addEventListener('mouseleave', function () {
+          carX(0);
+          carY(0);
+          carRot(0);
+          shadowX(0);
+          shadowScale(1);
+        });
+      }
+    })();
+  </script>
 </body>
 
 </html>
