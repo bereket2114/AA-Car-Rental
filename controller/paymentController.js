@@ -39,7 +39,7 @@ export default {
 
             // post request to chapa
             const response = await axios.post(process.env.CHAPA_URL, data, configs)
-                return  res.redirect(response.data.data.checkout_url)
+                return  res.redirect(response.data.data.checkout_url || '/payment-failed')
 
         } catch(err) {
                 console.error("Payment initiation error:", err.response?.data || err.message)
