@@ -125,7 +125,7 @@ export default {
                 { $set:
                     {status:"pending"}
                 });
-            return res.redirect('/')
+            return res.redirect('/orders')
 
         }catch(err){
             console.error(err)
@@ -151,7 +151,7 @@ export default {
                 { $set:
                     {status: "success"}
                 });
-            return res.redirect('/')
+            return res.redirect('/orders')
 
         }catch(err){
             console.error(err)
@@ -175,6 +175,12 @@ export default {
             if( deletedReceipt?.cloudinaryId ) {
                 await cloudinary.uploader.destroy( deletedReceipt.cloudinaryId )
             }
+
+            const status = await car.findByIdAndUpdate( deletedReceipt.carId,
+                { $set:
+                    {status: "success"}
+                });
+            console.log("the car status is:", status)
             
             return res.redirect('/orders/history')
 
