@@ -111,6 +111,11 @@ export default {
         try{
             const orderId = req.params.id
             const order =  await Chapa.findById(orderId);
+            const orderCheck = await car.find({_id: order.carId, status: "pending"})
+
+            if(orderCheck.length > 0) {
+                return res.status(400).send("Car is already booked. cannot accept this order.");
+            }
 
             if(!order) {
                 return res.status(404).send("Order not found.");
@@ -169,6 +174,7 @@ export default {
         try{
             const itemId = req.params.id
             const deletedReceipt = await Chapa.findByIdAndDelete( itemId )
+            const deletedCar = await car.findByIdAndDelete( deletedReceipt.carId )  
 
         //I am handling the messing record or assets(posted item)
             if( !deletedReceipt){
@@ -182,7 +188,7 @@ export default {
                 await cloudinary.uploader.destroy( deletedReceipt.cloudinaryId )
             }
 
-            const status = await car.findByIdAndUpdate( deletedReceipt.carId,
+            const status = await car.findByIdAndUpdate( deletedCar._id,
                 { $set:
                     {status: "success"}
                 });

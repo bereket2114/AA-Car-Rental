@@ -46,7 +46,7 @@ export default {
                 return res.status(500).send("Payment failed to initialize.")
         }
     },  
-
+    
 // verification endpoint
     verifyTransaction: async (req, res) => {
     
