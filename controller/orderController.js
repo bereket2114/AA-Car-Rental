@@ -110,6 +110,12 @@ export default {
     async acceptOrder(req,res) {
         try{
             const orderId = req.params.id
+            const order =  await Chapa.findById(orderId);
+
+            if(!order) {
+                return res.status(404).send("Order not found.");
+            }
+
             const theOrder = await Chapa.findOneAndUpdate( 
                 {_id: orderId},
                 { $set:
