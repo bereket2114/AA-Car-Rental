@@ -5,79 +5,148 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Orders | RoadReady Admin</title>
+  <link rel="stylesheet" href="/styles/order.css">
 </head>
 
 <body>
-    <%- include('partial/header.ejs') %>
-    <main class="admin-layout">
+  <%- include('partial/header.ejs') %>
+
+  <%
+    const requestList = (locals.orders && Array.isArray(orders)) ? orders : [];
+    const pendingCount = requestList.filter(function(item) { return item.status === 'pending'; }).length;
+
+    const formatTitleCase = function(value) {
+      if (!value) return '';
+      return String(value).trim().replace(/\b([a-z])/g, function(match) {
+        return match.toUpperCase();
+      });
+    };
+
+    const formatDate = function(dateVal) {
+      if (!dateVal) return 'N/A';
+      const d = new Date(dateVal);
+      if (Number.isNaN(d.getTime())) return 'N/A';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+  %>
+
+  <main class="admin-layout">
     <%- include('partial/sideBar.ejs') %>
-        <section>
-          <div class="section-head">
-            <div><span class="eyebrow">Admin console</span>
-              <h2>Booking requests</h2>
-              <p>Review, approve, or decline incoming rental requests.</p>
-            </div>
-          </div>
-          <div class="order-list">
-            <% if (orders && orders.length) { orders.forEach(order=> { %><article class="order-card">
-                <% if (order.carId) { %><img src="<%= order.carId.imgUrl %>" alt="<%= order.carId.name %>">
-                  <div>
+
+    <section class="admin-main">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Admin console</span>
+          <h2>Booking requests</h2>
+          <p>Review, approve, or decline incoming rental requests</p>
+        </div>
+
+        <div class="section-head-actions">
+          <span class="fleet-count">
+            <%= requestList.length %> <%= requestList.length === 1 ? 'request' : 'requests' %><% if (pendingCount > 0) { %> &middot; <%= pendingCount %> pending<% } %>
+          </span>
+        </div>
+      </div>
+
+      <div class="order-list">
+        <% if (requestList.length) { %>
+          <% requestList.forEach(function(order) { %>
+            <% if (order.carId) { %>
+              <article class="admin-order-card">
+                <div class="order-thumb">
+                  <img
+                    src="<%= order.carId.imgUrl %>"
+                    alt="<%= formatTitleCase(order.carId.name) %>"
+                  >
+                </div>
+
+                <div class="admin-order-body">
+                  <div class="admin-order-head">
                     <h3>
-                      <%= order.carId.name %>
-                        <span style="font:400 .8rem DM Sans;color:#6b7280">·
-                          <%= order.carId.model%>
-                        </span>
+                      <%= formatTitleCase(order.carId.name) %><% if (order.carId.model) { %> <span class="order-title-sep" aria-hidden="true">&middot;</span> <span class="admin-order-model"><%= formatTitleCase(order.carId.model) %></span><% } %>
                     </h3>
-                    <div class="order-meta"><span><strong>Renter:</strong>
-                        <%= order.first_name %>  <%= order.last_name %>
-                      </span><span><strong>Phone:</strong>
-                        <%= order.phone %>
-                      </span><span><strong>Pick up:</strong>
-                        <%= order.pickUp ? new Date(order.pickUp).toDateString() : 'N/A' %>
-                      </span><span><strong>Return:</strong>
-                        <%= order.dropOff ? new Date(order.dropOff).toDateString() : 'N/A' %>
-                      </span>
+                  </div>
+
+                  <div class="admin-spec-grid">
+                    <div class="admin-spec-item">
+                      <span class="admin-spec-label">Renter</span>
+                      <span class="admin-spec-value"><%= formatTitleCase(order.first_name) %> <%= formatTitleCase(order.last_name) %></span>
                     </div>
+                    <div class="admin-spec-item">
+                      <span class="admin-spec-label">Phone</span>
+                      <span class="admin-spec-value is-mono"><%= order.phone || 'N/A' %></span>
+                    </div>
+                    <div class="admin-spec-item">
+                      <span class="admin-spec-label">Pick-up</span>
+                      <span class="admin-spec-value is-mono"><%= formatDate(order.pickUp) %></span>
+                    </div>
+                    <div class="admin-spec-item">
+                      <span class="admin-spec-label">Return</span>
+                      <span class="admin-spec-value is-mono"><%= formatDate(order.dropOff) %></span>
+                    </div>
+                  </div>
+
+                  <div class="admin-order-receipt">
                     <% if (order.tx_ref) { %>
-                      <a href="http://localhost:3000/api/payment-success?tx_ref=<%= order.tx_ref %> " target="_blank"
-                        style="display:inline-block;margin-top:10px;color:#e85320;font-size:.82rem;font-weight:700">
-                        View payment receipt ↗
+                      <a
+                        class="order-receipt-link"
+                        href="/api/payment-success?tx_ref=<%= order.tx_ref %>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>View payment receipt</span>
+                        <i data-lucide="arrow-up-right" aria-hidden="true"></i>
                       </a>
                     <% } else { %>
-                       <span style="color: #888; font-size: 0.8rem;">No payment receipt</span>
-                    <% }  %>
-                  </div>
-                  <div>
-                    <% if (order.status === "pending") { %>
-                      <div class="actions">
-                        <form action="/order/<%= order._id %>?_method=PUT" method="POST"><button class="approve"
-                            type="submit">Approve</button></form>
-                        <form action="/decline/<%= order._id %>?_method=PUT" method="POST"><button class="reject"
-                            type="submit">Decline</button></form>
-                      </div>
-                      <% } else if (order.status === "success") { %>
-                          <span class="approved">✓ Approved</span>
-                      <% } else if (order.status === "failed") { %>
-                      <span class="declined">
-                        × Declined
-                      </span>
-                      <% } %>
-                  </div>
-                  <% } else { %>
-                    <div>
-                      <h3>Car unavailable</h3>
-                      <p style="color:#6b7280">The associated vehicle was removed.</p>
-                    </div>
+                      <span class="no-receipt-label">No payment receipt</span>
                     <% } %>
-              </article>
-              <% }) } else { %>
-                <div class="empty">There are no booking requests yet.</div>
-              <% } %>
-          </div>
-        </section>
+                  </div>
+                </div>
 
-    </main><%- include('partial/footer.ejs') %>
-    <script type="text/javascript" src="/scripts/greetingTime.js"></script>
-  </body>
+                <div class="admin-order-end">
+                  <% if (order.status === "pending") { %>
+                    <div class="admin-decision-actions">
+                      <form action="/order/<%= order._id %>?_method=PUT" method="POST">
+                        <button class="btn btn-approve" type="submit">
+                          <i data-lucide="check" aria-hidden="true"></i>
+                          <span>Approve</span>
+                        </button>
+                      </form>
+                      <form action="/decline/<%= order._id %>?_method=PUT" method="POST">
+                        <button class="btn btn-decline" type="submit">
+                          <i data-lucide="x" aria-hidden="true"></i>
+                          <span>Decline</span>
+                        </button>
+                      </form>
+                    </div>
+                  <% } else if (order.status === "success") { %>
+                    <span class="status-pill is-approved">Approved</span>
+                  <% } else if (order.status === "failed") { %>
+                    <span class="status-pill is-declined">Declined</span>
+                  <% } %>
+                </div>
+              </article>
+            <% } else { %>
+              <article class="order-card-missing">
+                <div class="order-missing-text">
+                  <i data-lucide="info" aria-hidden="true"></i>
+                  <span>Car unavailable &mdash; the associated vehicle was removed</span>
+                </div>
+              </article>
+            <% } %>
+          <% }) %>
+        <% } else { %>
+          <div class="empty">
+            <p>There are no booking requests yet</p>
+            <a class="btn btn-secondary btn-sm" href="/">View public fleet</a>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  </main>
+
+  <%- include('partial/footer.ejs') %>
+  <script type="text/javascript" src="/scripts/greetingTime.js"></script>
+</body>
 
 </html>

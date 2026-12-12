@@ -1,4 +1,30 @@
 <aside class="admin-sidebar" aria-label="Admin navigation">
-  <p class="side-title">Admin console</p><a href="/orders">Orders</a><a href="/addCar">Add a car</a><a
-    href="/orders/history">Order history</a>
+  <p class="side-title">Admin console</p>
+  <nav class="admin-nav-links">
+    <a href="/orders" data-admin-link="/orders">
+      <i data-lucide="clipboard-list" aria-hidden="true"></i>
+      <span>Orders</span>
+    </a>
+    <a href="/addCar" data-admin-link="/addCar">
+      <i data-lucide="plus-circle" aria-hidden="true"></i>
+      <span>Add a car</span>
+    </a>
+    <a href="/orders/history" data-admin-link="/orders/history">
+      <i data-lucide="history" aria-hidden="true"></i>
+      <span>Order history</span>
+    </a>
+  </nav>
 </aside>
+
+<script>
+  (function () {
+    var currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    document.querySelectorAll('.admin-sidebar a[data-admin-link]').forEach(function (link) {
+      var target = link.getAttribute('data-admin-link').replace(/\/+$/, '') || '/';
+      if (currentPath === target) {
+        link.classList.add('is-active');
+        link.setAttribute('aria-current', 'page');
+      }
+    });
+  })();
+</script>

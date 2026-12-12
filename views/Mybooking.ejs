@@ -1,60 +1,111 @@
+<!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>My bookings | RoadReady</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.css"
-        integrity="sha512-x9WwyMYBnlXMNQ6kQ/Lyzu1NqIhLQKL5Oq6xByfXuRj7s9CskyCbLv/1IjqzJmXwFXWr0ov6jBV7Qbc0hh9nHg==" 
-        crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 
-<body><%- include('partial/header.ejs') %>
-    <main class="page">
-      <div class="section-head">
-        <div><span class="eyebrow">Your account</span>
-          <h2>Booking history</h2>
-          <p>Keep track of every RoadReady rental request.</p>
-        </div>
+<body>
+  <%- include('partial/header.ejs') %>
 
-        <div>
-          <p> <%= count %></p>
-        </div>
-        
+  <%
+    const bookings = (locals.History && Array.isArray(History)) ? History : [];
+
+    const formatTitleCase = function(value) {
+      if (!value) return '';
+      return String(value).trim().replace(/\b([a-z])/g, function(match) {
+        return match.toUpperCase();
+      });
+    };
+
+    const formatDate = function(dateVal) {
+      if (!dateVal) return 'N/A';
+      const d = new Date(dateVal);
+      if (Number.isNaN(d.getTime())) return 'N/A';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+
+    const rawCount = (typeof locals.count !== 'undefined' && locals.count !== null) ? count : bookings.length;
+    const countLabel = typeof rawCount === 'number'
+      ? rawCount + (rawCount === 1 ? ' booking' : ' bookings')
+      : String(rawCount);
+  %>
+
+  <main class="page">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Your account</span>
+        <h2>Booking history</h2>
+        <p>Track the status and dates of every RoadReady reservation</p>
       </div>
-      <div class="order-list">
-        <% if (History && History.length) { History.forEach(history=> { %><article class="order-card">
-            <% if (history.carId) { %><img src="<%= history.carId.imgUrl %>" alt="<%= history.carId.name %>">
-              <div>
+
+      <div class="section-head-actions">
+        <span class="fleet-count"><%= countLabel %></span>
+      </div>
+    </div>
+
+    <div class="order-list">
+      <% if (bookings.length) { %>
+        <% bookings.forEach(function(history) { %>
+          <% if (history.carId) { %>
+            <article class="order-card">
+              <div class="order-thumb">
+                <img
+                  src="<%= history.carId.imgUrl %>"
+                  alt="<%= formatTitleCase(history.carId.name) %>"
+                >
+              </div>
+
+              <div class="order-info">
                 <h3>
-                  <%= history.carId.name %> · <%= history.carId.model %>
+                  <%= formatTitleCase(history.carId.name) %><% if (history.carId.model) { %> <span class="order-title-sep" aria-hidden="true">&middot;</span> <%= formatTitleCase(history.carId.model) %><% } %>
                 </h3>
+
                 <div class="order-meta">
-                  <span>Pick up: <%= history.pickUp ? new Date(history.pickUp).toDateString() : 'N/A' %> </span>
-                  <span>Return: <%= history.dropOff ? new Date(history.dropOff).toDateString() : 'N/A' %> </span>
-                  <br>
-                  
+                  <span class="order-date-item">
+                    <span class="order-date-label">Pick-up</span>
+                    <span class="order-date-value"><%= formatDate(history.pickUp) %></span>
+                  </span>
+                  <span class="order-meta-sep" aria-hidden="true">/</span>
+                  <span class="order-date-item">
+                    <span class="order-date-label">Return</span>
+                    <span class="order-date-value"><%= formatDate(history.dropOff) %></span>
+                  </span>
                 </div>
               </div>
-              <div>
+
+              <div class="order-card-end">
                 <% if (history.status === "success") { %>
-                    <span class="approved">✓ Approved</span>
+                  <span class="status-pill is-approved">Approved</span>
                 <% } else if (history.status === "failed") { %>
-                    <span class="declined">× Declined</span>
+                  <span class="status-pill is-declined">Declined</span>
                 <% } else { %>
-                    <span class="status">Pending review</span>
+                  <span class="status-pill is-pending">Pending review</span>
                 <% } %>
               </div>
-              
-              <% } else { %>
-                <div class="empty">A car from this booking is no longer listed.</div>
-                <% } %>
-          </article>
-          <% }) } else { %>
-            <div class="empty">Your completed and pending bookings will appear here.</div>
-            <% } %>
-      </div>
-    </main><%- include('partial/footer.ejs') %>
-    <script type="text/javascript" src="/scripts/greetingTime.js"></script>
-  </body>
+            </article>
+          <% } else { %>
+            <article class="order-card-missing">
+              <div class="order-missing-text">
+                <i data-lucide="info" aria-hidden="true"></i>
+                <span>A car from this booking is no longer listed</span>
+              </div>
+            </article>
+          <% } %>
+        <% }) %>
+      <% } else { %>
+        <div class="empty">
+          <p>Your completed and pending bookings will appear here</p>
+          <a class="btn btn-secondary btn-sm" href="/">Browse available cars</a>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('partial/footer.ejs') %>
+  <script type="text/javascript" src="/scripts/greetingTime.js"></script>
+</body>
 
 </html>

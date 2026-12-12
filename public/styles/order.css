@@ -1,16 +1,238 @@
-.order_card{
-    display: flex;
-    flex-direction: column;
-    border: 2px solid rgb(202, 193, 193);
-    padding: 20px;
-    font-size: 14px;
-    font-family: Arial, Helvetica, sans-serif;
-    border-radius: 20px;
+/* ==========================================================================
+   RoadReady Admin Console & Orders View (Warm Stone System)
+   ========================================================================== */
+
+.admin-main {
+  min-width: 0;
 }
-.order_card img{
-    width: 300px;
+
+/* Admin Sidebar Polish & Active State */
+.admin-sidebar .admin-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
-.order_card form{
-    padding: 10px 5px;
-    width: fit-content;
+
+.admin-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-bottom: 0;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
+}
+
+.admin-sidebar a .lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.admin-sidebar a:hover {
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
+}
+
+.admin-sidebar a:hover .lucide {
+  color: var(--text-primary);
+}
+
+.admin-sidebar a.is-active {
+  background-color: var(--accent-subtle);
+  border-color: rgba(194, 65, 12, 0.16);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.admin-sidebar a.is-active .lucide {
+  color: var(--accent);
+}
+
+/* Admin Order Request Cards */
+.admin-order-card {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-order-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-order-head h3 {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.admin-order-model {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* Signature Spec-Plate Grid for Renter & Trip Dates */
+.admin-spec-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.admin-spec-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.admin-spec-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.admin-spec-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.admin-spec-value.is-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-order-receipt {
+  display: flex;
+  align-items: center;
+}
+
+.no-receipt-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Right Column: Decision Buttons or Final Status Pill */
+.admin-order-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.admin-decision-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-decision-actions form {
+  margin: 0;
+}
+
+.btn-approve {
+  height: 36px;
+  padding: 0 14px;
+  background-color: #15803D;
+  border-color: #15803D;
+  color: #FFFFFF;
+}
+
+.btn-approve:hover {
+  background-color: #166534;
+  border-color: #166534;
+}
+
+.btn-decline {
+  height: 36px;
+  padding: 0 14px;
+  background-color: var(--status-out-bg);
+  border-color: rgba(185, 28, 28, 0.24);
+  color: var(--status-out);
+}
+
+.btn-decline:hover {
+  background-color: #B91C1C;
+  border-color: #B91C1C;
+  color: #FFFFFF;
+}
+
+/* Responsive Admin Layout & Order Rows */
+@media (max-width: 960px) {
+  .admin-layout {
+    padding: 24px 20px 64px;
+  }
+
+  .admin-sidebar {
+    padding: 8px;
+  }
+
+  .admin-sidebar .admin-nav-links {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .admin-order-card {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .admin-order-card .order-thumb {
+    width: 108px;
+  }
+
+  .admin-order-end {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-hairline);
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-order-card {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-order-card .order-thumb {
+    width: 100%;
+  }
+
+  .admin-decision-actions {
+    width: 100%;
+  }
+
+  .admin-decision-actions form {
+    flex: 1 1 50%;
+  }
+
+  .admin-decision-actions .btn {
+    width: 100%;
+  }
 }

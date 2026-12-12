@@ -9,150 +9,245 @@
 
 <body>
 
-<%- include('partial/header.ejs') %>
+  <%- include('partial/header.ejs') %>
 
-    <main class="page">
-      <% if (locals.data) { %>
-        <div class="detail-grid"><img class="detail-photo" src="<%= data.imgUrl %>" alt="<%= data.name %>">
-          <div>
-            <section class="detail-panel">
-            <span class="status <%= data.status ? '' : 'out' %>">
-                <%= data.status === "success"  ? 'Available to book' : 'Currently unavailable' %>
-              </span>
-              <h1>
-                <%= data.name %>
-              </h1>
-              <p>
-                <%= data.description %>
-              </p>
-              <div class="specs">
-                <div class="spec">
-                  <small>Model</small>
-                  <strong>
-                    <%= data.model %>
-                  </strong></div>
-                <div class="spec">
-                  <small>Type</small>
-                  <strong>
-                    <%= data.type %>
-                  </strong></div>
-                <div class="spec">
-                  <small>Passengers</small>
-                  <strong>
-                    <%= data.capacity %> seats
-                  </strong></div>
-                <div class="spec">
-                  <small>Fuel</small>
-                  <strong>
-                    <%= data.fuelType %>
-                  </strong></div>
-                <div class="spec">
-                  <small>Transmission</small>
-                  <strong>
-                    <%= data.shifting || '-' %>
-                  </strong></div>
-                <div class="spec">
-                  <small>Mileage</small>
-                  <strong>
-                    <%= data.milage || '-' %>
-                  </strong></div>
-              </div>
-              <div class="price-row">
-                <strong>$<%= data.priceMonthly %> 
-                  <small>/ month</small>
-                </strong>
-              </div>
-            </section>
-         <% if (data.status === "success") { %>
-              <section class="booking-card">
-                <h3>Reserve this car</h3>
-            <!--    <form action="/orderCar" method="post" enctype="multipart/form-data" class="form-grid"><input
-                    type="hidden" name="carId" value="<%= data._id %>">
-                  <div class="form-field"><label>Full name</label><input required type="text" name="name"
-                      placeholder="Your full name"></div>
-                  <div class="form-field"><label>Phone</label><input required type="tel" name="phone"
-                      placeholder="+251 xxx xxx xxx"></div>
-                  <div class="form-field"><label>Pick-up</label><input required type="date" name="pickUp"></div>
-                  <div class="form-field"><label>Drop-off</label><input required type="date" name="dropOff"></div>
-                  <div class="form-field full"><label>Payment receipt</label><input required type="file" name="receipt"
-                      accept="image/*"></div>
-                  <div class="form-field full"><button type="submit">Request booking</button></div>
-                </form>  -->
-                <form action="/api/pay" method="post">
-                    <div class="form-group">
-                        <div>
-                            <input type="hidden" name="carId"  value= "<%= data._id %>"  />
-                        </div>
-                        <div class="form-field">
-                          <label id="first_name">First Name</label>
-                          <input type="text" name="first_name" placeholder="Full Name" required  />
-                        </div>
-                        <div class="form-field">
-                          <label id="last_name">Last Name</label>
-                          <input type="text" name="last_name" placeholder="Last Name" required  />
-                        </div>
-                        <div class="form-field">
-                          <label id="phone">Phone</label>
-                          <input type="tel" name="phone" placeholder="+251-xxx-xxx-xxx" required  />
-                        </div>
-                        <div class="form-field">
-                          <label id="email">Email</label>
-                          <input type="email" name="email" placeholder="Email Address" required  />
-                        </div>
-                        <div class="form-field">
-                          <label id="amount">amount</label>
-                          <input id="amounts" type="number" name="amount" value="<%= data.priceMonthly %>"  readonly /> 
-                        </div>
-                        <div class="form-field">
-                          <label id="pickUp">Pick-up</label>
-                          <input id="pickUpp" required type="date" name="pickUp">
-                        </div>
-                        <div class="form-field">
-                          <label id="dropOff">Drop-off</label>
-                          <input id="dropOffs" required type="date" name="dropOff">
-                        </div>
-                        <button type="submit">Pay with Chapa</button>
-                    </div>
-              </form>
-              </section> 
-            <% } %>
+  <%
+    const formatTitleCase = function(value) {
+      if (!value) return '—';
+      return String(value).trim().replace(/\b([a-z])/g, function(match) {
+        return match.toUpperCase();
+      });
+    };
+
+    const formatCarType = function(type) {
+      if (!type) return '—';
+      const cleaned = String(type).trim().toLowerCase();
+      if (cleaned === 'suv') return 'SUV';
+      return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    };
+
+    const formatSentence = function(text) {
+      if (!text) return '';
+      const trimmed = String(text).trim();
+      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    };
+
+    const formatPrice = function(price) {
+      const numeric = Number(price);
+      return Number.isFinite(numeric) ? numeric.toLocaleString('en-US') : price;
+    };
+
+    const formatMileage = function(milage) {
+      if (milage === undefined || milage === null || String(milage).trim() === '') return '—';
+      const raw = String(milage).trim();
+      const numeric = Number(raw.replace(/,/g, ''));
+      if (Number.isFinite(numeric)) {
+        return numeric.toLocaleString('en-US') + ' km';
+      }
+      return raw;
+    };
+  %>
+
+  <main class="page detail-page">
+    <a class="back-link" href="/">
+      <i data-lucide="arrow-left" aria-hidden="true"></i>
+      <span>Back to fleet</span>
+    </a>
+
+    <% if (locals.data) { %>
+      <div class="detail-grid">
+        <div class="detail-media-col">
+          <div class="detail-stage">
+            <div class="detail-stage-frame">
+              <img
+                class="detail-photo"
+                src="<%= data.imgUrl %>"
+                alt="<%= formatTitleCase(data.name) %>"
+              >
+            </div>
           </div>
         </div>
-    <% } else { %>
-        <div class="empty">
-            We couldn’t find that car.
+
+        <div class="detail-content-col">
+          <section class="detail-panel">
+            <span class="status <%= data.status === 'success' ? '' : 'out' %>">
+              <%= data.status === "success" ? 'Available to book' : 'Currently unavailable' %>
+            </span>
+
+            <h1><%= formatTitleCase(data.name) %></h1>
+
+            <% if (data.description) { %>
+              <p class="detail-description"><%= formatSentence(data.description) %></p>
+            <% } %>
+
+            <div class="specs">
+              <div class="spec">
+                <small>Model</small>
+                <strong><%= data.model ? formatTitleCase(data.model) : '—' %></strong>
+              </div>
+              <div class="spec">
+                <small>Type</small>
+                <strong><%= formatCarType(data.type) %></strong>
+              </div>
+              <div class="spec">
+                <small>Passengers</small>
+                <strong class="spec-mono"><%= data.capacity ? data.capacity + ' seats' : '—' %></strong>
+              </div>
+              <div class="spec">
+                <small>Fuel</small>
+                <strong><%= data.fuelType ? formatTitleCase(data.fuelType) : '—' %></strong>
+              </div>
+              <div class="spec">
+                <small>Transmission</small>
+                <strong><%= data.shifting ? formatTitleCase(data.shifting) : '—' %></strong>
+              </div>
+              <div class="spec">
+                <small>Mileage</small>
+                <strong class="spec-mono"><%= formatMileage(data.milage) %></strong>
+              </div>
+            </div>
+
+            <div class="detail-price-row">
+              <span class="detail-price-label">Monthly rate</span>
+              <span class="detail-price">
+                $<%= formatPrice(data.priceMonthly) %><span class="detail-price-unit">/ month</span>
+              </span>
+            </div>
+          </section>
+
+          <% if (data.status === "success") { %>
+            <section class="booking-card">
+              <div class="booking-card-head">
+                <h3>Reserve this vehicle</h3>
+                <p>Enter your driver details and rental dates to continue to Chapa checkout</p>
+              </div>
+
+              <form action="/api/pay" method="post" class="booking-form">
+                <input type="hidden" name="carId" value="<%= data._id %>" />
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label id="first_name" for="first_name_input">First name</label>
+                    <input
+                      id="first_name_input"
+                      type="text"
+                      name="first_name"
+                      placeholder="First name"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label id="last_name" for="last_name_input">Last name</label>
+                    <input
+                      id="last_name_input"
+                      type="text"
+                      name="last_name"
+                      placeholder="Last name"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label id="phone" for="phone_input">Phone</label>
+                    <input
+                      id="phone_input"
+                      type="tel"
+                      name="phone"
+                      placeholder="+251-xxx-xxx-xxx"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label id="email" for="email_input">Email</label>
+                    <input
+                      id="email_input"
+                      type="email"
+                      name="email"
+                      placeholder="Email address"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-field full">
+                    <label id="amount" for="amounts">Amount (USD)</label>
+                    <input
+                      id="amounts"
+                      type="number"
+                      name="amount"
+                      value="<%= data.priceMonthly %>"
+                      readonly
+                    />
+                    <span class="field-hint">Calculated automatically from your selected pick-up and drop-off dates</span>
+                  </div>
+
+                  <div class="form-field">
+                    <label id="pickUp" for="pickUpp">Pick-up date</label>
+                    <input id="pickUpp" required type="date" name="pickUp">
+                  </div>
+
+                  <div class="form-field">
+                    <label id="dropOff" for="dropOffs">Drop-off date</label>
+                    <input id="dropOffs" required type="date" name="dropOff">
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg booking-submit">Pay with Chapa</button>
+              </form>
+            </section>
+          <% } else { %>
+            <section class="unavailable-card">
+              <h3>Currently booked</h3>
+              <p>This vehicle is already reserved for another trip. Explore other vehicles ready for immediate booking.</p>
+              <a class="btn btn-secondary" href="/">Browse available cars</a>
+            </section>
+          <% } %>
         </div>
-      <% } %>
-    </main>
+      </div>
+    <% } else { %>
+      <div class="empty">
+        <p>We couldn’t find that vehicle</p>
+        <a class="btn btn-secondary btn-sm" href="/">Back to fleet</a>
+      </div>
+    <% } %>
+  </main>
+
+  <%- include('partial/footer.ejs') %>
+
   <script>
-  const pickUpInput = document.getElementById('pickUpp');
-  const dropOffInput = document.getElementById('dropOffs');
-  const amountInput = document.getElementById('amounts');
+    (function () {
+      const pickUpInput = document.getElementById('pickUpp');
+      const dropOffInput = document.getElementById('dropOffs');
+      const amountInput = document.getElementById('amounts');
 
-  // Convert monthly price to a daily rate
-  const monthlyPrice = Number('<%= data.priceMonthly %>');
-  const dailyPrice = monthlyPrice / 30; 
+      if (!pickUpInput || !dropOffInput || !amountInput) return;
 
-  function calculateAmount() {
-    if (pickUpInput.value && dropOffInput.value) {
-      const pickDate = new Date(pickUpInput.value);
-      const dropDate = new Date(dropOffInput.value);
+      // Convert monthly price to a daily rate
+      const monthlyPrice = Number('<%= locals.data ? data.priceMonthly : 0 %>');
+      const dailyPrice = monthlyPrice / 30;
 
-      const diffInMs = dropDate - pickDate;
-      const days = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+      function calculateAmount() {
+        if (pickUpInput.value && dropOffInput.value) {
+          const pickDate = new Date(pickUpInput.value);
+          const dropDate = new Date(dropOffInput.value);
 
-      const totalDays = days > 0 ? days : 1;
-      
-      // Multiply days by daily rate
-      const totalAmount = (totalDays * dailyPrice).toFixed(2);
-      amountInput.value = totalAmount;
-    }
-  }
+          const diffInMs = dropDate - pickDate;
+          const days = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
 
-  pickUpInput.addEventListener('change', calculateAmount);
-  dropOffInput.addEventListener('change', calculateAmount);
-</script>
-<script type="text/javascript" src="/scripts/greetingTime.js"></script>
-  </body>
+          const totalDays = days > 0 ? days : 1;
+
+          // Multiply days by daily rate
+          const totalAmount = (totalDays * dailyPrice).toFixed(2);
+          amountInput.value = totalAmount;
+        }
+      }
+
+      pickUpInput.addEventListener('change', calculateAmount);
+      dropOffInput.addEventListener('change', calculateAmount);
+    })();
+  </script>
+  <script type="text/javascript" src="/scripts/greetingTime.js"></script>
+</body>
 
 </html>

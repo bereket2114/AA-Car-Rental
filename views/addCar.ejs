@@ -4,60 +4,207 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Add car | RoadReady</title>
+  <title>Add vehicle | RoadReady Admin</title>
+  <link rel="stylesheet" href="/styles/form.css">
 </head>
 
-<body><%- include('partial/header.ejs') %>
-    <main class="admin-layout"><%- include('partial/sideBar.ejs') %>
-        <section class="form-card"><span class="eyebrow">Fleet management</span>
+<body>
+  <%- include('partial/header.ejs') %>
+
+  <main class="admin-layout">
+    <%- include('partial/sideBar.ejs') %>
+
+    <section class="admin-main">
+      <div class="form-card admin-form-card">
+        <div class="admin-form-head">
+          <span class="eyebrow">Fleet management</span>
           <h1>Add a vehicle</h1>
-          <p>Create a polished listing for a new rental car.</p>
-          <form action="/addCar" method="post" enctype="multipart/form-data" class="form-grid">
-            <div class="form-field"><label>Car name</label><input required type="text" name="name"
-                placeholder="e.g. Toyota RAV4"  required></div>
-            <div class="form-field"><label>Model</label><input required type="text" name="model"
-                placeholder="e.g. 2024" required></div>
-            <div class="form-field"><label>Type</label><select name="type" required>
-                <option value="">Choose type</option>
-                <option value="sedan">Sedan</option>
-                <option value="suv">SUV</option>
-                <option value="hatchback">Hatchback</option>
-                <option value="pickup">Pickup</option>
-                <option value="minivan">Minivan</option>
-              </select></div>
-            <div class="form-field"><label>Fuel type</label><select name="fuelType" required>
-                <option value="Diesel">Diesel</option>
-                <option value="Electric">Electric</option>
-                <option value="Petrol">Petrol</option>
-                <option value="Hybrid">Hybrid</option>
-              </select></div>
-            <div class="form-field"><label>Capacity</label><input required type="number" min="1" name="capacity"
-                placeholder="Seats"></div>
-            <div class="form-field"><label>Transmission</label><select name="shifting" required>
-                <option value="automatic">Automatic</option>
-                <option value="manual">Manual</option>
-              </select></div>
-            <div class="form-field"><label>Monthly price</label><input required type="number" min="0" name="priceDaily"
-                placeholder="ETB"  required></div>
-            <div class="form-field"><label>Yearly price</label><input type="number" min="0" name="priceYearly"
-                placeholder="ETB"  required></div>
-            <div class="form-field"><label>Mileage</label><input type="number" min="0" name="milage" placeholder="km" required>
+          <p>Publish a new vehicle listing with specifications, pricing, and a showroom photo</p>
+        </div>
+
+        <form action="/addCar" method="post" enctype="multipart/form-data" class="form-grid admin-vehicle-form">
+          <div class="form-field">
+            <label for="car_name">Car name</label>
+            <input
+              id="car_name"
+              type="text"
+              name="name"
+              placeholder="e.g. Toyota RAV4"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="car_model">Model</label>
+            <input
+              id="car_model"
+              type="text"
+              name="model"
+              placeholder="e.g. 2024"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="car_type">Type</label>
+            <select id="car_type" name="type" required>
+              <option value="">Choose type</option>
+              <option value="sedan">Sedan</option>
+              <option value="suv">SUV</option>
+              <option value="hatchback">Hatchback</option>
+              <option value="pickup">Pickup</option>
+              <option value="minivan">Minivan</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="car_fuel">Fuel type</label>
+            <select id="car_fuel" name="fuelType" required>
+              <option value="Diesel">Diesel</option>
+              <option value="Electric">Electric</option>
+              <option value="Petrol">Petrol</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="car_capacity">Capacity</label>
+            <input
+              id="car_capacity"
+              type="number"
+              min="1"
+              name="capacity"
+              placeholder="Seats"
+              class="input-mono"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="car_shifting">Transmission</label>
+            <select id="car_shifting" name="shifting" required>
+              <option value="automatic">Automatic</option>
+              <option value="manual">Manual</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="car_price_monthly">Monthly price</label>
+            <input
+              id="car_price_monthly"
+              type="number"
+              min="0"
+              name="priceDaily"
+              placeholder="ETB"
+              class="input-mono"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="car_price_yearly">Yearly price</label>
+            <input
+              id="car_price_yearly"
+              type="number"
+              min="0"
+              name="priceYearly"
+              placeholder="ETB"
+              class="input-mono"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="car_milage">Mileage</label>
+            <input
+              id="car_milage"
+              type="number"
+              min="0"
+              name="milage"
+              placeholder="km"
+              class="input-mono"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="car_photo">Car photo</label>
+            <div class="file-upload-field">
+              <input
+                id="car_photo"
+                type="file"
+                name="file"
+                accept="image/*"
+                class="file-input-native"
+                required
+              >
+              <label for="car_photo" class="file-upload-trigger">
+                <i data-lucide="upload" aria-hidden="true"></i>
+                <span id="fileUploadLabel">Choose image file</span>
+              </label>
             </div>
-            <div class="form-field"><label>Car photo</label><input required type="file" name="file" accept="image/*" >
+            <span class="field-hint">PNG, JPG, or WebP uploaded to Cloudinary</span>
+          </div>
+
+          <div class="form-field full">
+            <label for="car_description">Description</label>
+            <textarea
+              id="car_description"
+              name="description"
+              rows="4"
+              placeholder="Describe the vehicle condition, comfort, and ideal trip use"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-field full">
+            <span class="field-group-label">Features</span>
+            <div class="feature-grid">
+              <label class="feature-chip">
+                <input type="checkbox" value="Seat warmer" name="feature">
+                <span>Seat warmer</span>
+              </label>
+              <label class="feature-chip">
+                <input type="checkbox" value="AC" name="feature">
+                <span>A/C</span>
+              </label>
+              <label class="feature-chip">
+                <input type="checkbox" value="Assisted parking" name="feature">
+                <span>Assisted parking</span>
+              </label>
+              <label class="feature-chip">
+                <input type="checkbox" value="Adaptive cruise control" name="feature">
+                <span>Cruise control</span>
+              </label>
             </div>
-            <div class="form-field full"><label>Description</label><textarea name="description" rows="4"
-                placeholder="Describe the car, condition, and what makes it a great rental." required></textarea></div>
-            <div class="form-field full"><label>Features</label>
-              <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:5px"><label class="filter-option"><input
-                    type="checkbox" value="Seat warmer" name="feature">Seat warmer</label><label
-                  class="filter-option"><input type="checkbox" value="AC" name="feature" >A/C</label><label
-                  class="filter-option"><input type="checkbox" value="Assisted parking" name="feature" >Assisted
-                  parking</label><label class="filter-option"><input type="checkbox" value="Adaptive cruise control"
-                    name="feature" >Cruise control</label></div>
-            </div>
-            <div class="form-field full"><button type="submit">Add vehicle</button></div>
-          </form>
-        </section>
-    </main><%- include('partial/footer.ejs') %></body>
+          </div>
+
+          <div class="form-field full admin-form-actions">
+            <a class="btn btn-secondary btn-lg" href="/orders">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-lg">Add vehicle</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <%- include('partial/footer.ejs') %>
+  <script>
+    (function () {
+      var fileInput = document.getElementById('car_photo');
+      var fileLabel = document.getElementById('fileUploadLabel');
+      if (!fileInput || !fileLabel) return;
+
+      fileInput.addEventListener('change', function () {
+        if (fileInput.files && fileInput.files.length > 0) {
+          fileLabel.textContent = fileInput.files[0].name;
+        } else {
+          fileLabel.textContent = 'Choose image file';
+        }
+      });
+    })();
+  </script>
+  <script type="text/javascript" src="/scripts/greetingTime.js"></script>
+</body>
 
 </html>

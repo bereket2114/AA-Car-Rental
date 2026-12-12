@@ -1,77 +1,121 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
-  <title>Payment Receipt</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f8; padding: 40px; }
-    .receipt-box { max-width: 650px; margin: 0 auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .header { background: #0c2340; color: #fff; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
-    .header h2 { margin: 0; color: #10b981; }
-    .banner { background: #10b981; color: #fff; padding: 10px 20px; font-weight: bold; text-transform: uppercase; }
-    .content { padding: 20px; }
-    .row { display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px #eee solid; padding-bottom: 8px; }
-    .label { color: #666; font-size: 14px; }
-    .value { font-weight: bold; color: #333; font-size: 14px; }
-    .actions { padding: 20px; text-align: center; }
-    .btn { padding: 10px 20px; margin: 5px; border: none; cursor: pointer; border-radius: 4px; }
-    .btn-print { background: #10b981; color: white; }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Payment receipt | RoadReady</title>
 </head>
+
 <body>
+  <%- include('partial/header.ejs') %>
 
-  <div class="receipt-box">
-    <div class="header">
-      <h2>Chapa</h2>
-      <h1>RECEIPT</h1>
-    </div>
-    
-    <div class="banner">PAYMENT DETAILS</div>
+  <%
+    const formatMoney = function(val) {
+      const numeric = Number(val);
+      return Number.isFinite(numeric)
+        ? numeric.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+        : (val || '0');
+    };
 
-    <div class="content">
-      <div class="row">
-        <span class="label">Payee Name</span>
-        <span class="value"><%= receipt.first_name %> <%= receipt.last_name %></span>
-      </div>
-      <div class="row">
-        <span class="label">Email Address</span>
-        <span class="value"><%= receipt.email %></span>
-      </div>
-      <div class="row">
-        <span class="label">Payment Method</span>
-        <span class="value"><%= receipt.method || 'Test / Telebirr / Card' %></span>
-      </div>
-      <div class="row">
-        <span class="label">Status</span>
-        <span class="value" style="color: #10b981;"><%= receipt.status %></span>
-      </div>
-      <div class="row">
-        <span class="label">Payment Date</span>
-        <span class="value"><%= new Date(receipt.created_at).toLocaleString() %></span>
-      </div>
-      <div class="row">
-        <span class="label">Tx Reference</span>
-        <span class="value"><%= receipt.tx_ref %></span>
-      </div>
-      <div class="row">
-        <span class="label">Chapa Reference</span>
-        <span class="value"><%= receipt.reference %></span>
-      </div>
-      <div class="row">
-        <span class="label">Amount Paid</span>
-        <span class="value"><%= receipt.amount %> <%= receipt.currency %></span>
-      </div>
-      <div class="row">
-        <span class="label">Charge / Fee</span>
-        <span class="value"><%= receipt.charge || 0 %> <%= receipt.currency %></span>
-      </div>
-    </div>
+    const formatTimestamp = function(val) {
+      if (!val) return '—';
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return String(val);
+      return d.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    };
 
-    <div class="actions">
-      <button class="btn btn-print" onclick="window.print()">Print Receipt</button>
-      <a href="/"><button class="btn">Return to Home</button></a>
-    </div>
-  </div>
+    const statusRaw = receipt && receipt.status ? String(receipt.status).trim() : 'success';
+    const statusLower = statusRaw.toLowerCase();
+    const statusLabel = statusRaw.charAt(0).toUpperCase() + statusRaw.slice(1);
+    const isSuccessStatus = statusLower === 'success' || statusLower === 'paid' || statusLower === 'approved';
+    const isFailedStatus = statusLower === 'failed' || statusLower === 'declined' || statusLower === 'cancelled';
+  %>
 
+  <main class="page receipt-page">
+    <section class="receipt-card" aria-label="Payment receipt">
+      <div class="receipt-head">
+        <div class="receipt-icon <%= isFailedStatus ? 'is-failed' : 'is-success' %>" aria-hidden="true">
+          <i data-lucide="<%= isFailedStatus ? 'x' : 'check' %>"></i>
+        </div>
+
+        <span class="eyebrow">Chapa payment receipt</span>
+        <h1><%= isFailedStatus ? 'Payment could not be completed' : 'Payment confirmed' %></h1>
+        <p>Your transaction has been recorded. Keep this receipt for your RoadReady booking reference.</p>
+      </div>
+
+      <div class="receipt-total-bar">
+        <span class="receipt-total-label">Amount paid</span>
+        <span class="receipt-total-value">
+          <%= formatMoney(receipt.amount) %> <span class="receipt-currency"><%= receipt.currency %></span>
+        </span>
+      </div>
+
+      <div class="receipt-rows">
+        <div class="receipt-row">
+          <span class="receipt-label">Payee name</span>
+          <span class="receipt-value"><%= receipt.first_name %> <%= receipt.last_name %></span>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Email address</span>
+          <span class="receipt-value"><%= receipt.email %></span>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Payment method</span>
+          <span class="receipt-value"><%= receipt.method || 'Test / Telebirr / Card' %></span>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Status</span>
+          <span class="receipt-value">
+            <span class="status-pill <%= isSuccessStatus ? 'is-approved' : (isFailedStatus ? 'is-declined' : 'is-pending') %>">
+              <%= statusLabel %>
+            </span>
+          </span>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Payment date</span>
+          <span class="receipt-value receipt-mono"><%= formatTimestamp(receipt.created_at) %></span>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Tx reference</span>
+          <span class="receipt-value receipt-mono"><%= receipt.tx_ref %></span>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Chapa reference</span>
+          <span class="receipt-value receipt-mono"><%= receipt.reference %></span>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Charge / fee</span>
+          <span class="receipt-value receipt-mono"><%= formatMoney(receipt.charge || 0) %> <%= receipt.currency %></span>
+        </div>
+      </div>
+
+      <div class="receipt-actions">
+        <a class="btn btn-primary" href="/user/order/history">View my bookings</a>
+        <a class="btn btn-secondary" href="/">Back to fleet</a>
+        <button type="button" class="btn btn-ghost receipt-print-btn" onclick="window.print()">
+          <i data-lucide="printer" aria-hidden="true"></i>
+          <span>Print receipt</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <%- include('partial/footer.ejs') %>
+  <script type="text/javascript" src="/scripts/greetingTime.js"></script>
 </body>
+
 </html>

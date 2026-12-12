@@ -1,40 +1,256 @@
-.mainBody .entrys{
-    display: flex;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    align-items: center;
+/* ==========================================================================
+   RoadReady Admin Vehicle Form (Add Car — Warm Stone System)
+   ========================================================================== */
+
+.admin-main {
+  min-width: 0;
 }
-.mainBody > form label{
-    font-size: 20px;
-    margin-right: 10px;
+
+/* Admin Sidebar Polish & Active State */
+.admin-sidebar .admin-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
-.mainBody .entrys > input[type="text"], .mainBody .entrys > input[type="number"]{
-    width: 100px;
-    height: 30px;
-    font-size: 16px;
-    
-    border-radius: 10px;
-    min-width: 200px;
+
+.admin-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-bottom: 0;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
 }
-input[type="text"]:hover, input[type="number"]:hover{
-   
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+.admin-sidebar a .lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  transition: color var(--dur-fast) var(--ease-out);
 }
-.mainBody{
-    display: flex;
-    justify-content: center;
-    align-items: center;
+
+.admin-sidebar a:hover {
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
 }
-.mainBody form{
-   border: 2px solid rgb(193, 183, 183);
-   border-radius: 10px;
-   padding: 30px;
+
+.admin-sidebar a:hover .lucide {
+  color: var(--text-primary);
 }
-.sidebar{
-    display: flex;
-    flex-direction: column;
+
+.admin-sidebar a.is-active {
+  background-color: var(--accent-subtle);
+  border-color: rgba(194, 65, 12, 0.16);
+  color: var(--text-primary);
+  font-weight: 500;
 }
-.sidebar button{
-    width: inherit;
-    font-size:20px;
+
+.admin-sidebar a.is-active .lucide {
+  color: var(--accent);
+}
+
+/* Add Vehicle Card */
+.admin-form-card {
+  width: 100%;
+  max-width: 840px;
+  padding: 28px;
+}
+
+.admin-form-head {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.admin-form-head h1 {
+  margin-top: 6px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.admin-form-head p {
+  margin-top: 8px;
+  margin-bottom: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.input-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-vehicle-form textarea {
+  resize: vertical;
+  min-height: 108px;
+}
+
+/* File Upload Control (Preserves Native Required Validation & Multer Field) */
+.file-upload-field {
+  position: relative;
+}
+
+.file-input-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.file-upload-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  margin-bottom: 0 !important;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+
+.file-upload-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-upload-trigger .lucide {
+  color: var(--text-muted);
+}
+
+.file-upload-field:hover .file-upload-trigger {
+  border-color: var(--accent);
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
+}
+
+.file-input-native:focus-visible + .file-upload-trigger {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Feature Checkbox Chips */
+.field-group-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.feature-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  margin-bottom: 0 !important;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+
+.feature-chip:hover {
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
+}
+
+.feature-chip:has(input:checked) {
+  background-color: var(--accent-subtle);
+  border-color: rgba(194, 65, 12, 0.24);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.feature-chip input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.feature-chip input[type="checkbox"]:focus {
+  box-shadow: none;
+}
+
+/* Form Submit Footer */
+.admin-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 960px) {
+  .admin-layout {
+    padding: 24px 20px 64px;
+  }
+
+  .admin-sidebar {
+    padding: 8px;
+  }
+
+  .admin-sidebar .admin-nav-links {
+    flex-direction: row;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-form-card {
+    padding: 20px;
+  }
+
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-form-actions .btn {
+    width: 100%;
+  }
 }
