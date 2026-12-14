@@ -106,93 +106,108 @@ export default {
         }
     },     */
 
-
-    async acceptOrder(req,res) {
-        try{
-            const orderId = req.params.id
-            const order =  await Chapa.findById(orderId);
-            const orderCheck = await car.find({_id: order.carId, status: "pending"})
-
-            if(orderCheck.length > 0) {
-                return res.status(400).send("Car is already booked. cannot accept this order.");
-            }
-
-            if(!order) {
-                return res.status(404).send("Order not found.");
-            }
-
-            const theOrder = await Chapa.findOneAndUpdate( 
-                {_id: orderId},
-                { $set:
-                    { status: "success" }
-                },
-                {
-                    sort:{_id: -1},
-                    upsert: false
-                } );
-            console.log("the car id i found is:", theOrder.carId);
+    async acceptOrder(req, res) {
+        try {
+            const orderId = req.params.id;
+            const order = await Chapa.findById(orderId);
         
-            await car.findByIdAndUpdate( theOrder.carId,
-                { $set:
-                    {status:"pending"}
-                });
-            return res.redirect('/orders')
-
-        }catch(err){
-            console.error(err)
-
+            if (!order) {
+              return res.status(404).send("Order not found.");
+            }
+        
+            if (order.status !== "pending") {
+              return res.status(400).send("This order has already been processed.");
+            }
+        
+            // Block if ANY order for this car is already approved OR the car is already locked
+            const [existingApprovedOrder, lockedCar] = await Promise.all([
+              Chapa.exists({ carId: order.carId, status: "success" }),
+              car.exists({ _id: order.carId, status: "pending" }),
+            ]);
+        
+            if (existingApprovedOrder || lockedCar) {
+              return res
+                .status(400)
+                .send("Car is already booked. Cannot accept this order.");
+            }
+        
+            // Approve the order and lock the car (status: "pending" = booked in carSchema)
+            await Chapa.findByIdAndUpdate(orderId, {
+              $set: { status: "success" },
+            });
+        
+            await car.findByIdAndUpdate(order.carId, {
+              $set: {
+                status: "pending",
+                orderId: order._id,
+              },
+            });
+        
+            return res.redirect("/orders");
+        } catch (err) {
+            console.error("Accept order error:", err);
+            return res.status(500).send("Failed to accept order.");
         }
     },
 
-    async declineOrder(req,res) {
-        try{
-            const orderId = req.params.id
-            const theOrder = await Chapa.findOneAndUpdate( 
-                {_id: orderId},
-                { $set:
-                    { status: "failed" }
-                },
-                {
-                    sort:{_id: -1},
-                    upsert: false
-                } );
-           
-        
-            await car.findByIdAndUpdate( theOrder.carId,
-                { $set:
-                    {status: "success"}
-                });
-            return res.redirect('/orders')
-
-        }catch(err){
-            console.error(err)
-
+    async declineOrder(req, res) {
+      try {
+        const orderId = req.params.id;
+        const order = await Chapa.findById(orderId);
+    
+        if (!order) {
+          return res.status(404).send("Order not found.");
         }
+    
+        // 1. Mark this specific order as declined
+        await Chapa.findByIdAndUpdate(orderId, {
+          $set: { status: "failed" },
+        });
+    
+        // 2. Keep the car locked if another order for this same car is still approved
+        const stillBooked = await Chapa.exists({
+          carId: order.carId,
+          status: "success",
+        });
+    
+        if (!stillBooked) {
+          await car.findByIdAndUpdate(order.carId, {
+            $set: {
+              status: "success", // default available status in carSchema
+              orderId: null,
+            },
+          });
+        }
+    
+        return res.redirect("/orders");
+      } catch (err) {
+        console.error("Decline order error:", err);
+        return res.status(500).send("Failed to decline order.");
+      }
     },
 
     async deleteOrders(req,res) {
         try{
             const itemId = req.params.id
-            const deletedReceipt = await Chapa.findByIdAndDelete( itemId )
-            const deletedCar = await car.findByIdAndDelete( deletedReceipt.carId )  
+            const deletedOrder = await Chapa.findByIdAndDelete( itemId )
+
+            if (deletedOrder && deletedOrder.status === "success") {
+              await car.findByIdAndUpdate(deletedOrder.carId, {
+                $set: { status: "success" },
+              });
+            }
 
         //I am handling the messing record or assets(posted item)
-            if( !deletedReceipt){
+            if( !deletedOrder){
                 console.log('No post found with that ID')
                 return res.status(404).json({ message: 'Order not found'})
             }
-            console.log('Successfully deleted post from database:', deletedReceipt )
+            console.log('Successfully deleted post from database:', deletedOrder )
 
         // Delete cloudinary assets individually
-            if( deletedReceipt?.cloudinaryId ) {
-                await cloudinary.uploader.destroy( deletedReceipt.cloudinaryId )
+            if( deletedOrder?.cloudinaryId ) {
+                await cloudinary.uploader.destroy( deletedOrder.cloudinaryId )
             }
-
-            const status = await car.findByIdAndUpdate( deletedCar._id,
-                { $set:
-                    {status: "success"}
-                });
-            console.log("the car status is:", status)
             
             return res.redirect('/orders/history')
 
