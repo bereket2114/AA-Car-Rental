@@ -37,7 +37,7 @@ const carSchema = new mongoose.Schema({
     priceMonthly: {
        type: Number,
        min: 2,
-        required: true
+       required: true
     },
     shifting: {
         type: String,
@@ -49,12 +49,12 @@ const carSchema = new mongoose.Schema({
     },
     features:{
         type: Array,
-        
     },
     orderId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "orders",
-        default: null,// B/c the car post is always posted before orders (order post exist. that is why we set null by default is the order is not exist.
+        default: null,  //B/c the car post is always posted before orders exist. That is why we set null by default first.
+                        //then when client makes order, value null replace by that new orderId.
     },
     userId: {
         type: mongoose.Schema.Types.ObjectId,

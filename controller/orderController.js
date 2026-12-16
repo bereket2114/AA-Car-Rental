@@ -7,33 +7,47 @@ import car from '../model/carModel.js'
 import Chapa from '../model/chapaModel.js'
 
 export default {
+
+//get individual user order history for the user
     async getUserHistory(req,res){
-        let role = null;
+        try{
+
+            let role = null;
             if(req.user){
-                   role = req.user.role;
-               
+                   role = req.user.role;     
             }
-        const data = await Chapa.find({userId: req.user._id}).populate('carId').sort({createdAt: "desc"}).lean();
-        const count = await Chapa.countDocuments({userId: req.user._id});
-         const user = req.user;
-        res.render("Mybooking.ejs", {History: data, count: count, role: role, user});
+            const data = await Chapa.find({userId: req.user._id}).populate('carId').sort({createdAt: "desc"}).lean();
+            const count = await Chapa.countDocuments({userId: req.user._id});
 
+            if(!data || data.length === 0) {
+                const user = req.user;
+                return res.render("Mybooking.ejs", { History: [], count: 0, role: role, user});
+            }
 
-    }
-,
+            const user = req.user;
+            res.render("Mybooking.ejs", {History: data, count: count, role: role, user});
+
+        } catch(err){
+            console.log(err)
+            return res.status(500).send("Failed to retrieve user history.");
+        }
+    },
+
+//get all users order messages for admin that their order is pending.
     async getOrderMessage (req,res){
         try{
-         //   const targetOrder = req.params.id
+        //const targetOrder = req.params.id
             const order = await Chapa.find({ status: "pending" }).populate('carId').sort({createdAt: "desc"}).lean();
-             const user = req.user;
+            const user = req.user;
             return res.render('order', {orders: order, role:"admin", user})  // orders.carId.Model
             
         } catch(err){
             console.log(err)
+            return res.status(500).send("Failed to retrieve order messages.")
         }
     },
 
-    
+// get users order receipt history for admin
     async getOrderHistory (req,res){
         try{
             let role = null;
@@ -106,6 +120,7 @@ export default {
         }
     },     */
 
+// accept users order request for admin and lock the car for other users.
     async acceptOrder(req, res) {
         try {
             const orderId = req.params.id;
@@ -150,6 +165,7 @@ export default {
         }
     },
 
+// decline users order request for admin and unlock the car for other users if no other order id approved for this car.
     async declineOrder(req, res) {
       try {
         const orderId = req.params.id;
@@ -186,6 +202,7 @@ export default {
       }
     },
 
+// delete users order request for admin and unlock the car for other users if no other order id approved for this car.
     async deleteOrders(req,res) {
         try{
             const itemId = req.params.id
