@@ -4,7 +4,7 @@ Full-stack monthly car rental platform with fleet filtering, Chapa online paymen
 
 **[Live Demo](https://car-rental-three-iota.vercel.app)** · **[Report Bug](https://github.com/roba23/aa-car-rental/issues)**
 
-![RoadReady Car Rental Platform Cover](.public/assets/cover.jpeg)
+![RoadReady Car Rental Platform Cover](./public/assets/cover.jpeg)
 
 ---
 
