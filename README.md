@@ -55,3 +55,12 @@ AA Car Rental was developed collaboratively by Bereket Woldemariyam (@bereket211
 - Booking Workflow and Backend Logic: Improved the booking status management workflow, including pending, approved, declined, and completed bookings, and contributed to backend order processing, testing, and feature improvements.
 
 - AI-Assisted UI/UX Refinement: Improved the application's user interface and overall user experience using an AI coding assistant and the Unslop design skill. Guided the AI agent in reviewing and refining existing layouts, components, buttons, and styling to replace generic AI-generated design patterns with a more polished and consistent interface.
+
+## Robel Gebremariam's Contributions
+
+- **User Authentication:** Implemented user registration (sign-up) and login functionality.
+- **Session & Cookie Management:** Built authentication routes to verify active user login states using cookies and sessions.
+- **Route Protection:** Created custom middleware to protect private routes and restrict unauthorized access.
+- **Car Management:** Developed functionality to add and list new cars on the platform.
+- **Search & Filtering:** Implemented search and filter features to help users easily browse and find specific cars.
+
