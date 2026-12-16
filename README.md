@@ -56,6 +56,10 @@ AA Car Rental was developed collaboratively by Bereket Woldemariyam (@bereket211
 
 - AI-Assisted UI/UX Refinement: Improved the application's user interface and overall user experience using an AI coding assistant and the Unslop design skill. Guided the AI agent in reviewing and refining existing layouts, components, buttons, and styling to replace generic AI-generated design patterns with a more polished and consistent interface.
 
+- Testing and Bug Fixes: Tested application features and workflows, identified and resolved bugs, and refined existing functionality to improve application reliability and ensure a smoother user experience.
+
+- Deployment and Environment Configuration: Set up and deployed the application using my Vercel account by importing the GitHub repository, configuring environment variables and deployment settings, and maintaining automatic deployments through GitHub integration.
+
 ## Robel Gebremariam's Contributions
 
 - **User Authentication:** Implemented user registration (sign-up) and login functionality.
