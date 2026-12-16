@@ -7,8 +7,10 @@ import sharp from "sharp";
 import mongoose from "mongoose";
 import order from "../model/orderModel.js";
 const app = express();
+
 app.use(express.static("public"));
 app.use(bodyParser.urlencoded({ extended: true }));
+
 export default {
   async getHomePage(req, res) {
     try {
@@ -21,6 +23,7 @@ export default {
 
       let { filter, price } = req.query;
 
+//Query for car rent price
       if (price) {
         const [minPrice, maxPrice] = price.split("-");
 
@@ -39,6 +42,7 @@ export default {
         });
       }
 
+// Query for type of car
       if (typeof filter === "string") {
         console.log("filter is:", filter);
         data = await car
@@ -54,6 +58,7 @@ export default {
         });
       }
 
+//Query for All
       data = await car
         .find({})
         .populate("userId")
@@ -65,11 +70,12 @@ export default {
         user,
         role: role,
       });
+
     } catch (error) {
       console.log("Error caught in getHomepage catch block:", error);
       return res.status(500).json({
         success: false,
-        message: "failed to render gethomepage.",
+        message: "failed to render the file.",
         error: error.message,
       });
     }
@@ -92,6 +98,7 @@ export default {
 
       const user = req.user;
       res.render("carDetail.ejs", { data: data, role: role, user: user });
+      
     } catch (error) {
       console.error("getCar:", error);
     }
@@ -99,7 +106,9 @@ export default {
 
   async carAddForm(req, res) {
     try {
+
       return res.render("addCar.ejs", { role: "admin", user: req.user });
+
     } catch (err) {
       console.error(err);
       return res.status(404).json({
@@ -140,27 +149,28 @@ export default {
         streamifier.createReadStream(resizedBuffer).pipe(stream);
       });
 
-      const featuresArray = req.body.feature;
+      const {name, type, description, model, fuelType, capacity, shifting, priceMonthly, mileage, featuresArray} = req.body;
 
       // 3. Database operation will now run successfully
       const m = await car.create({
-        name: req.body.name,
+        name: name,
+        type: type,
+        description: description,
+        model: model,
+        fuelType: fuelType,
+        capacity: capacity,
+        shifting: shifting,
+        priceMonthly: priceMonthly,
+        mileage: mileage,
+        features: featuresArray,
         imgUrl: result.secure_url,
         cloudinaryId: result.public_id,
-        type: req.body.type,
-        description: req.body.description,
-        model: req.body.model,
-        fuelType: req.body.fuelType,
-        capacity: req.body.capacity,
-        shifting: req.body.shifting,
-        priceMonthly: req.body.priceDaily,
-        userId: req.user._id,
-        milage: req.body.milage,
-        features: featuresArray,
+        userId: req.user._id
       });
 
       console.log("Database write successful:", m);
       return res.redirect("/");
+
     } catch (error) {
       console.log("Error caught in addCar catch block:");
       return res.status(500).json({
@@ -172,12 +182,26 @@ export default {
   },
 
   async search(req, res) {
-    let { search } = req.body;
+    try{
 
-    let data = await car.find({
-      name: { $regex: req.body.search, $options: "i" },
-    });
-    res.render("homePage.ejs", { data: data, selectedFilter: "" });
+        let { search } = req.body;
+
+        let data = await car.find({
+          name: { $regex: search, $options: "i" },
+        }).lean();
+
+        if(!data){
+          return res.status(404).send("Data not found")
+        }
+
+        res.render("homePage.ejs", { data: data, selectedFilter: "" });
+
+    } catch(err){
+      console.log(err);
+      return res.status(500).send("An error occurred while searching for cars.");
+    }
+
+
   },
 
   async deletePost(req, res) {
@@ -199,6 +223,7 @@ export default {
       }
 
       return res.redirect("/");
+      
     } catch (err) {
       console.error(err);
       return res.status(500).json({
