@@ -46,6 +46,12 @@ AA Car Rental was developed collaboratively by Bereket Woldemariyam (@bereket211
 
 ### Bereket Woldemariyam's contributions
 
-- Implemented logic that prevents users from ordering unavailable cars
-- Built the order-history page
-- Contributed to backend order logic, testing, and feature discussions
+- Admin Booking Management: Implemented the admin-side booking management workflow, including reviewing rental requests, viewing payment receipts, and approving or declining bookings.
+
+- Duplicate Booking Prevention: Implemented booking validation logic to prevent multiple users from securing the same vehicle. Once a booking is approved, approval actions for other pending requests for that vehicle are automatically disabled, allowing the admin to decline the remaining requests.
+
+- Vehicle Availability Management: Implemented vehicle availability updates based on booking status. Approved bookings mark vehicles as unavailable, while removing completed rental records after the vehicle is returned restores their availability.
+
+- Booking Workflow and Backend Logic: Improved the booking status management workflow, including pending, approved, declined, and completed bookings, and contributed to backend order processing, testing, and feature improvements.
+
+- AI-Assisted UI/UX Refinement: Improved the application's user interface and overall user experience using an AI coding assistant and the Unslop design skill. Guided the AI agent in reviewing and refining existing layouts, components, buttons, and styling to replace generic AI-generated design patterns with a more polished and consistent interface.
